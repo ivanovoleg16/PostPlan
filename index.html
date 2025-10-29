@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PostPlan – SMM Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./assets/styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="left">
+      <h1 class="logo">PostPlan</h1>
+      <div class="view-switcher" role="tablist" aria-label="View switcher">
+        <button id="view-month" class="tab-btn active" role="tab" aria-selected="true">Month</button>
+        <button id="view-week" class="tab-btn" role="tab" aria-selected="false">Week</button>
+        <button id="view-list" class="tab-btn" role="tab" aria-selected="false">List</button>
+      </div>
+    </div>
+    <div class="right">
+      <div class="calendar-nav">
+        <button id="prev-period" class="icon-btn" title="Previous">⟨</button>
+        <button id="today" class="pill-btn">Today</button>
+        <button id="next-period" class="icon-btn" title="Next">⟩</button>
+      </div>
+      <button id="add-post" class="primary-btn">+ Add Post</button>
+      <button id="theme-toggle" class="icon-btn" title="Toggle theme" aria-label="Toggle theme">🌗</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="calendar-section" class="view visible" aria-label="Calendar">
+      <div class="calendar-header">
+        <h2 id="current-period-label"></h2>
+        <div class="legend">
+          <span class="legend-item idea">Idea</span>
+          <span class="legend-item in-progress">In progress</span>
+          <span class="legend-item published">Published</span>
+        </div>
+      </div>
+      <div id="calendar-grid" class="calendar-grid" aria-live="polite"></div>
+    </section>
+
+    <section id="list-section" class="view" aria-label="Posts list">
+      <div class="list-controls">
+        <div class="filters">
+          <select id="filter-platform">
+            <option value="">All platforms</option>
+            <option>Instagram</option>
+            <option>Telegram</option>
+            <option>Facebook</option>
+            <option>LinkedIn</option>
+            <option>TikTok</option>
+            <option>YouTube</option>
+            <option>X</option>
+          </select>
+          <select id="filter-status">
+            <option value="">All statuses</option>
+            <option value="idea">Idea</option>
+            <option value="in_progress">In progress</option>
+            <option value="published">Published</option>
+          </select>
+          <select id="filter-type">
+            <option value="">All types</option>
+            <option value="video">Video</option>
+            <option value="photo">Photo</option>
+            <option value="text">Text</option>
+          </select>
+          <input id="search" type="search" placeholder="Search by title or notes" />
+        </div>
+        <div class="sorts">
+          <label>Sort by
+            <select id="sort-by">
+              <option value="date">Date</option>
+              <option value="title">Title</option>
+              <option value="platform">Platform</option>
+              <option value="status">Status</option>
+              <option value="contentType">Type</option>
+            </select>
+          </label>
+          <button id="sort-dir" class="icon-btn" title="Sort direction">⬍</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table class="post-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Title</th>
+              <th>Platform</th>
+              <th>Status</th>
+              <th>Type</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="post-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="stats-section" class="stats" aria-label="Weekly summary">
+      <h2>Weekly Summary</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-title">Planned posts</div>
+          <div id="stat-planned" class="stat-value">0</div>
+          <div class="progress"><div id="progress-planned" class="bar planned" style="width:0%"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Published</div>
+          <div id="stat-published" class="stat-value">0</div>
+          <div class="progress"><div id="progress-published" class="bar published" style="width:0%"></div></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-title">Empty days</div>
+          <div id="stat-empty" class="stat-value">0</div>
+          <div class="empty-days" id="empty-days"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="post-modal">
+    <form method="dialog" id="post-form" class="post-form">
+      <h3 id="modal-title">Add Post</h3>
+      <input type="hidden" id="post-id" />
+      <div class="form-row">
+        <label>Title
+          <input id="post-title" required maxlength="140" placeholder="What’s the topic?" />
+        </label>
+      </div>
+      <div class="form-row">
+        <label>Date
+          <input id="post-date" type="date" required />
+        </label>
+      </div>
+      <div class="form-row grid-3">
+        <label>Platform
+          <select id="post-platform" required>
+            <option>Instagram</option>
+            <option>Telegram</option>
+            <option>Facebook</option>
+            <option>LinkedIn</option>
+            <option>TikTok</option>
+            <option>YouTube</option>
+            <option>X</option>
+          </select>
+        </label>
+        <label>Status
+          <select id="post-status" required>
+            <option value="idea">Idea</option>
+            <option value="in_progress">In progress</option>
+            <option value="published">Published</option>
+          </select>
+        </label>
+        <label>Type
+          <select id="post-type" required>
+            <option value="video">Video</option>
+            <option value="photo">Photo</option>
+            <option value="text">Text</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-row">
+        <label>Notes
+          <textarea id="post-notes" rows="3" placeholder="Details, hashtags, links, etc."></textarea>
+        </label>
+      </div>
+      <menu class="dialog-actions">
+        <button value="cancel" class="ghost-btn">Cancel</button>
+        <button id="save-post" value="default" class="primary-btn">Save</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./assets/app.js" defer></script>
+</body>
+</html>
